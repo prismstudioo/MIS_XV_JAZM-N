@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -o js/lib/gsap.min.js https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js)",
+      "Bash(curl -s -o js/lib/MotionPathPlugin.min.js https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js)",
+      "WebSearch",
+      "Bash(taskkill //F //IM python.exe)"
+    ]
+  }
+}

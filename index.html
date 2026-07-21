@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b3d2e" />
+  <title>XV Años · Jazmín Villalvazo Lara</title>
+
+  <!-- ====================== TIPOGRAFÍAS DE LUJO ====================== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Alex+Brush&display=swap" rel="stylesheet" />
+
+  <!-- ====================== ESTILOS ====================== -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body>
+
+  <!--
+    ============================================================
+     INVITACIÓN DIGITAL DE LUJO · XV AÑOS
+     ------------------------------------------------------------
+     Capas (de atrás hacia adelante):
+       0  body::before ...... fondo.png FIJO (nunca cambia)
+       1  #atmosphere ....... resplandores / luz volumétrica / parallax
+       2  #ambient-canvas ... polvo dorado y destellos ambientales
+       3  #flowers-layer .... flores en las esquinas (SVG, respiran)
+       4  #butterflies-back . mariposas que pasan DETRÁS del contenido
+       5  #content-layer .... las 7 pantallas de la invitación
+       6  #butterflies-front  mariposas que pasan DELANTE del contenido
+       7  #magic-canvas ..... explosión de partículas al sacudir
+       8  #shake-hint ....... indicación sutil "agita el teléfono"
+       20 #entry-gate ....... portada "toca para comenzar"
+    ============================================================
+  -->
+
+  <!-- Atmósfera viva sobre el fondo fijo (resplandores, reflejos, parallax) -->
+  <div id="atmosphere" aria-hidden="true">
+    <div class="glow glow--top"></div>
+    <div class="glow glow--center"></div>
+    <div class="glow glow--bottom"></div>
+    <div class="light-shaft light-shaft--a"></div>
+    <div class="light-shaft light-shaft--b"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <!-- Partículas ambientales (siempre presentes) -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- Flores decorativas en las esquinas -->
+  <div id="flowers-layer" aria-hidden="true"></div>
+
+  <!-- Mariposas detrás del contenido -->
+  <div id="butterflies-back" class="butterfly-layer" aria-hidden="true"></div>
+
+  <!-- ====================== CONTENIDO: 7 PANTALLAS ====================== -->
+  <main id="content-layer">
+
+    <!-- ---------- PANTALLA 1 · PORTADA ---------- -->
+    <section class="screen is-active" data-screen="1">
+      <div class="screen__inner">
+        <div class="crown-wrap reveal" data-anim="crown" data-delay="1.25">
+          <svg class="crown" viewBox="0 0 240 150"><use href="#svg-crown"></use></svg>
+        </div>
+        <p class="eyebrow reveal" data-anim="up" data-delay="1.0">✦ Estás cordialmente invitado a celebrar ✦</p>
+
+        <!-- "MIS 15 AÑOS" y el nombre aparecen PRIMERO -->
+        <h1 class="mega-title reveal" data-anim="pop" data-delay="0.15">
+          <span class="shimmer-text" data-text="MIS 15 AÑOS">MIS 15 AÑOS</span>
+        </h1>
+
+        <p class="honor reveal" data-anim="up" data-delay="0.5">En honor de</p>
+
+        <h2 class="name-title" data-letters="Jazmín Villalvazo Lara">
+          <span class="name-line"></span>
+        </h2>
+
+        <div class="ornament reveal" data-anim="up" data-delay="1.5">
+          <svg viewBox="0 0 200 24"><use href="#svg-divider"></use></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PANTALLA 2 · MENSAJE ---------- -->
+    <section class="screen" data-screen="2">
+      <div class="screen__inner">
+        <div class="ornament reveal" data-anim="up">
+          <svg viewBox="0 0 200 24"><use href="#svg-divider"></use></svg>
+        </div>
+        <p class="message" data-typewriter="Hay momentos que solo suceden una vez en la vida y merecen ser compartidos con las personas más especiales. Hoy comienza un nuevo capítulo lleno de sueños, ilusiones y esperanza. Tu presencia hará que este día sea aún más inolvidable. Será un honor contar contigo para celebrar mis XV años."></p>
+        <div class="ornament reveal" data-anim="up">
+          <svg viewBox="0 0 200 24"><use href="#svg-divider"></use></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------- PANTALLA 3 · GRATITUD ---------- -->
+    <section class="screen" data-screen="3">
+      <div class="screen__inner">
+        <h2 class="section-title reveal" data-anim="pop"><span class="shimmer-text" data-text="Con inmensa gratitud">Con inmensa gratitud</span></h2>
+
+        <p class="label reveal" data-anim="up">Mis Padres</p>
+        <p class="grand-name reveal" data-anim="up">Emmanuel Villalvazo</p>
+        <p class="grand-name reveal" data-anim="up">Lizeth A. Lara</p>
+
+        <div class="ornament small reveal" data-anim="up">
+          <svg viewBox="0 0 200 24"><use href="#svg-divider"></use></svg>
+        </div>
+
+        <p class="label reveal" data-anim="up">Padrinos de Honor</p>
+        <p class="grand-name reveal" data-anim="up">Gustavo</p>
+        <p class="grand-name reveal" data-anim="up">Rosy Encarnación</p>
+      </div>
+    </section>
+
+    <!-- ---------- PANTALLA 4 · CEREMONIA ---------- -->
+    <section class="screen" data-screen="4">
+      <div class="screen__inner">
+        <div class="illustration reveal" data-anim="pop">
+          <svg class="art-church" viewBox="0 0 200 210"><use href="#svg-church"></use></svg>
+          <span class="bird bird--1"><svg viewBox="0 0 40 20"><use href="#svg-bird"></use></svg></span>
+          <span class="bird bird--2"><svg viewBox="0 0 40 20"><use href="#svg-bird"></use></svg></span>
+        </div>
+        <h2 class="section-title reveal" data-anim="pop"><span class="shimmer-text" data-text="Ceremonia Religiosa">Ceremonia Religiosa</span></h2>
+        <p class="place reveal" data-anim="up">Parroquia San Miguel Arcángel</p>
+        <p class="time reveal" data-anim="up">6:00 PM</p>
+        <p class="date reveal" data-anim="up">Sábado 12 de Septiembre</p>
+      </div>
+    </section>
+
+    <!-- ---------- PANTALLA 5 · RECEPCIÓN ---------- -->
+    <section class="screen" data-screen="5">
+      <div class="screen__inner">
+        <div class="illustration reveal" data-anim="pop">
+          <svg class="art-salon" viewBox="0 0 220 200"><use href="#svg-salon"></use></svg>
+        </div>
+        <h2 class="section-title reveal" data-anim="pop"><span class="shimmer-text" data-text="Recepción">Recepción</span></h2>
+        <p class="place reveal" data-anim="up">Salón Imperial</p>
+        <p class="time reveal" data-anim="up">8:00 PM</p>
+      </div>
+    </section>
+
+    <!-- ---------- PANTALLA 6 · CONFIRMACIÓN ---------- -->
+    <section class="screen" data-screen="6">
+      <div class="screen__inner">
+        <h2 class="section-title reveal" data-anim="pop"><span class="shimmer-text" data-text="Confirma tu asistencia">Confirma tu asistencia</span></h2>
+        <form class="rsvp glass reveal" data-anim="pop" onsubmit="return false;">
+          <label class="field">
+            <span class="field__label">Nombre</span>
+            <input type="text" name="nombre" autocomplete="off" placeholder="Escribe tu nombre" />
+          </label>
+          <button type="button" class="btn-lux" data-noop>
+            <span class="btn-lux__shine"></span>
+            <span class="btn-lux__label">Confirmar asistencia</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ---------- PANTALLA 7 · MESA DE REGALOS ---------- -->
+    <section class="screen" data-screen="7">
+      <div class="screen__inner">
+        <div class="illustration reveal" data-anim="pop">
+          <svg class="art-gift" viewBox="0 0 160 170"><use href="#svg-gift"></use></svg>
+        </div>
+        <h2 class="section-title reveal" data-anim="pop"><span class="shimmer-text" data-text="Mesa de Regalos">Mesa de Regalos</span></h2>
+        <p class="message-sm reveal" data-anim="up">Tu presencia será el regalo más importante para mí. Sin embargo, si deseas tener un detalle conmigo, podrás hacerlo mediante la siguiente opción.</p>
+        <button type="button" class="btn-lux reveal" data-anim="pop" data-noop>
+          <span class="btn-lux__shine"></span>
+          <span class="btn-lux__label">Ver Mesa de Regalos</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mariposas delante del contenido -->
+  <div id="butterflies-front" class="butterfly-layer" aria-hidden="true"></div>
+
+  <!-- Explosión de magia dorada al sacudir -->
+  <canvas id="magic-canvas" aria-hidden="true"></canvas>
+
+  <!-- Indicación sutil de navegación por sacudida -->
+  <div id="shake-hint" aria-hidden="true">
+    <svg class="shake-hint__icon" viewBox="0 0 48 72"><use href="#svg-phone"></use></svg>
+    <span class="shake-hint__text">Agita el teléfono para continuar</span>
+    <div class="shake-hint__progress"><i></i></div>
+  </div>
+
+  <!-- ====================== AUDIO (estructura lista, sin autoplay) ====================== -->
+  <!-- Los archivos son opcionales: si no existen, el sistema falla en silencio.
+       Coloca los mp3 en /audio para activarlos. -->
+  <audio id="snd-ambient" loop preload="none" src="audio/ambient.mp3"></audio>
+  <audio id="snd-bells" preload="none" src="audio/bells.mp3"></audio>
+  <audio id="snd-sparkle" preload="none" src="audio/sparkle.mp3"></audio>
+  <audio id="snd-butterfly" preload="none" src="audio/butterfly.mp3"></audio>
+
+  <!-- ====================== SPRITE SVG (definiciones reutilizables) ====================== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- Degradados dorados compartidos -->
+      <linearGradient id="grad-gold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff4c2"/>
+        <stop offset="30%" stop-color="#e9c765"/>
+        <stop offset="55%" stop-color="#b8860b"/>
+        <stop offset="80%" stop-color="#e9c765"/>
+        <stop offset="100%" stop-color="#8a6a12"/>
+      </linearGradient>
+      <linearGradient id="grad-gold-v" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fff4c2"/>
+        <stop offset="45%" stop-color="#dcb24e"/>
+        <stop offset="100%" stop-color="#9c7615"/>
+      </linearGradient>
+      <linearGradient id="grad-ivory" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#fffdf5"/>
+        <stop offset="100%" stop-color="#efe4c4"/>
+      </linearGradient>
+      <linearGradient id="grad-emerald" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1f7a5a"/>
+        <stop offset="100%" stop-color="#0c3d2c"/>
+      </linearGradient>
+      <radialGradient id="grad-gem" cx="40%" cy="35%" r="70%">
+        <stop offset="0%" stop-color="#8ff0c8"/>
+        <stop offset="45%" stop-color="#12a06a"/>
+        <stop offset="100%" stop-color="#053d28"/>
+      </radialGradient>
+
+      <!-- ✦ Tiara fina con esmeraldas y filigrana -->
+      <symbol id="svg-crown" viewBox="0 0 240 150">
+        <defs>
+          <radialGradient id="gem-shine" cx="38%" cy="32%" r="75%">
+            <stop offset="0%" stop-color="#bffbe0"/>
+            <stop offset="40%" stop-color="#1db977"/>
+            <stop offset="100%" stop-color="#043524"/>
+          </radialGradient>
+        </defs>
+        <!-- Banda base doble con curvatura elegante -->
+        <path d="M28 118 Q120 96 212 118" fill="none" stroke="url(#grad-gold)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M34 128 Q120 110 206 128" fill="none" stroke="url(#grad-gold-v)" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+        <!-- Arcos finos que ascienden -->
+        <g fill="none" stroke="url(#grad-gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M28 118 C 40 78, 60 70, 74 96 C 84 74, 104 68, 120 52"/>
+          <path d="M212 118 C 200 78, 180 70, 166 96 C 156 74, 136 68, 120 52"/>
+          <!-- Volutas de filigrana -->
+          <path d="M74 96 c -6 -10 -18 -8 -16 2 c 2 7 12 6 12 -2"/>
+          <path d="M166 96 c 6 -10 18 -8 16 2 c -2 7 -12 6 -12 -2"/>
+          <path d="M120 52 C 112 40, 108 34, 120 22 C 132 34, 128 40, 120 52"/>
+        </g>
+        <!-- Puntas con perlas doradas -->
+        <g fill="url(#grad-gold)">
+          <circle cx="120" cy="18" r="4.5"/>
+          <circle cx="58" cy="86" r="3.6"/>
+          <circle cx="182" cy="86" r="3.6"/>
+          <circle cx="40" cy="104" r="3"/>
+          <circle cx="200" cy="104" r="3"/>
+        </g>
+        <!-- Esmeraldas: central en gota + laterales -->
+        <g stroke="#0c6a45" stroke-width="1">
+          <path d="M120 30 l9 12 -9 14 -9 -14 z" fill="url(#gem-shine)"/>
+          <ellipse cx="86" cy="112" rx="5.5" ry="7.5" fill="url(#gem-shine)"/>
+          <ellipse cx="154" cy="112" rx="5.5" ry="7.5" fill="url(#gem-shine)"/>
+          <circle cx="120" cy="120" r="4.5" fill="url(#gem-shine)"/>
+        </g>
+        <!-- Destellos -->
+        <g fill="#fffdf0" opacity=".9">
+          <circle cx="117" cy="35" r="1.4"/>
+          <circle cx="84" cy="109" r="1"/>
+          <circle cx="152" cy="109" r="1"/>
+        </g>
+      </symbol>
+
+      <!-- ✦ Divisor ornamental con volutas -->
+      <symbol id="svg-divider" viewBox="0 0 200 24">
+        <g fill="none" stroke="url(#grad-gold)" stroke-width="1.5" stroke-linecap="round">
+          <path d="M14 12 H72"/>
+          <path d="M128 12 H186"/>
+          <!-- Volutas simétricas -->
+          <path d="M72 12 c 6 -8 16 -6 14 2 c -2 5 -10 4 -10 -2 c 0 -4 6 -5 9 -2"/>
+          <path d="M128 12 c -6 -8 -16 -6 -14 2 c 2 5 10 4 10 -2 c 0 -4 -6 -5 -9 -2"/>
+          <path d="M90 12 q10 -7 20 0 q-10 7 -20 0" fill="url(#grad-gold)" stroke="none"/>
+        </g>
+        <path d="M100 5 l4 7 -4 7 -4 -7 z" fill="url(#grad-gem)"/>
+        <circle cx="16" cy="12" r="1.6" fill="url(#grad-gold)"/>
+        <circle cx="184" cy="12" r="1.6" fill="url(#grad-gold)"/>
+      </symbol>
+
+      <!-- ✦ Mariposa (las alas se animan por CSS) -->
+      <symbol id="svg-butterfly" viewBox="0 0 100 90">
+        <g>
+          <ellipse class="bfly-body" cx="50" cy="46" rx="2.6" ry="16" fill="#7a5c12"/>
+          <g class="bfly-wing bfly-wing--l">
+            <path d="M48 40 C22 8 2 20 8 40 C0 52 18 60 30 54 C42 50 48 48 48 44 Z" fill="url(#grad-gold)" stroke="rgba(120,90,10,.5)" stroke-width="1"/>
+            <circle cx="20" cy="34" r="4" fill="rgba(255,255,255,.55)"/>
+          </g>
+          <g class="bfly-wing bfly-wing--r">
+            <path d="M52 40 C78 8 98 20 92 40 C100 52 82 60 70 54 C58 50 52 48 52 44 Z" fill="url(#grad-gold)" stroke="rgba(120,90,10,.5)" stroke-width="1"/>
+            <circle cx="80" cy="34" r="4" fill="rgba(255,255,255,.55)"/>
+          </g>
+          <g class="bfly-wing bfly-wing--l">
+            <path d="M48 48 C30 66 20 82 34 84 C46 84 48 66 48 54 Z" fill="url(#grad-gold-v)" stroke="rgba(120,90,10,.4)" stroke-width="1"/>
+          </g>
+          <g class="bfly-wing bfly-wing--r">
+            <path d="M52 48 C70 66 80 82 66 84 C54 84 52 66 52 54 Z" fill="url(#grad-gold-v)" stroke="rgba(120,90,10,.4)" stroke-width="1"/>
+          </g>
+          <path d="M49 32 q-4 -12 -10 -16 M51 32 q4 -12 10 -16" fill="none" stroke="#7a5c12" stroke-width="1.4" stroke-linecap="round"/>
+        </g>
+      </symbol>
+
+      <!-- ✦ Iglesia dorada (fachada simétrica y detallada) -->
+      <symbol id="svg-church" viewBox="0 0 200 210">
+        <g fill="none" stroke="url(#grad-gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <!-- Campanario central -->
+          <path d="M100 6 L114 40 L86 40 Z"/>
+          <path d="M100 -1 V6 M95 3 H105"/>
+          <path d="M89 40 H111 V60 H89 Z"/>
+          <path d="M96 44 Q100 40 104 44 V56 H96 Z" fill="url(#grad-emerald)"/>
+          <!-- Frontón y cuerpo -->
+          <path d="M66 92 L100 62 L134 92"/>
+          <path d="M62 200 V92 H138 V200"/>
+          <!-- Cúpula lateral izquierda -->
+          <path d="M40 200 V126 Q40 108 54 108 Q54 96 54 96"/>
+          <path d="M40 126 Q54 100 68 126" />
+          <!-- Cúpula lateral derecha -->
+          <path d="M160 200 V126 Q160 108 146 108 Q146 96 146 96"/>
+          <path d="M160 126 Q146 100 132 126"/>
+          <!-- Rosetón -->
+          <circle cx="100" cy="104" r="10"/>
+          <path d="M100 94 V114 M90 104 H110 M93 97 L107 111 M107 97 L93 111" stroke-width="1.2"/>
+          <!-- Ventanas ojivales -->
+          <path d="M74 150 V130 Q82 118 90 130 V150 Z" fill="url(#grad-emerald)"/>
+          <path d="M126 150 V130 Q118 118 110 130 V150 Z" fill="url(#grad-emerald)"/>
+          <!-- Portón -->
+          <path d="M86 200 V150 Q100 128 114 150 V200 Z" fill="url(#grad-emerald)"/>
+          <path d="M100 150 V200 M86 168 H114" stroke-width="1.2"/>
+          <!-- Escalinata -->
+          <path d="M48 200 H152 M54 191 H146 M60 182 H140"/>
+        </g>
+        <circle cx="100" cy="104" r="3" fill="url(#grad-gem)"/>
+      </symbol>
+
+      <!-- ✦ Salón imperial (palacio con cúpula y columnas) -->
+      <symbol id="svg-salon" viewBox="0 0 220 200">
+        <g fill="none" stroke="url(#grad-gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <!-- Cúpula -->
+          <path d="M92 52 Q110 12 128 52"/>
+          <path d="M110 16 V6 M105 10 H115"/>
+          <path d="M88 52 H132 V60 H88 Z"/>
+          <!-- Frontón triangular -->
+          <path d="M44 84 L110 60 L176 84"/>
+          <path d="M44 84 H176"/>
+          <!-- Entablamento -->
+          <path d="M40 92 H180 M40 84 V92 M180 84 V92"/>
+          <!-- Columnas con capiteles -->
+          <g stroke-width="2">
+            <path d="M56 178 V96 M60 178 V96"/>
+            <path d="M84 178 V96 M88 178 V96"/>
+            <path d="M132 178 V96 M136 178 V96"/>
+            <path d="M160 178 V96 M164 178 V96"/>
+            <path d="M52 96 H64 M80 96 H92 M128 96 H140 M156 96 H168"/>
+          </g>
+          <!-- Arco de entrada -->
+          <path d="M96 178 V132 Q110 106 124 132 V178 Z" fill="url(#grad-emerald)"/>
+          <path d="M110 132 V178" stroke-width="1.2"/>
+          <!-- Base y escalinata -->
+          <path d="M40 178 H180 M34 188 H186 M48 196 H172"/>
+          <!-- Candelabro sugerido -->
+          <path d="M110 60 V72 M100 76 Q110 66 120 76"/>
+        </g>
+        <g fill="url(#grad-gem)">
+          <circle cx="100" cy="78" r="2.6"/>
+          <circle cx="120" cy="78" r="2.6"/>
+          <circle cx="110" cy="74" r="3"/>
+        </g>
+      </symbol>
+
+      <!-- ✦ Caja de regalo elegante -->
+      <symbol id="svg-gift" viewBox="0 0 160 170">
+        <g stroke="url(#grad-gold)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <!-- Cuerpo -->
+          <path d="M34 74 H126 V152 Q126 156 122 156 H38 Q34 156 34 152 Z" fill="url(#grad-emerald)"/>
+          <!-- Tapa -->
+          <path d="M26 56 H134 Q138 56 138 60 V74 H22 V60 Q22 56 26 56 Z" fill="url(#grad-emerald)"/>
+          <!-- Cinta vertical con brillo -->
+          <path d="M72 56 H88 V156 H72 Z" fill="url(#grad-gold-v)" stroke="none"/>
+          <path d="M80 56 V156" stroke-width="1"/>
+          <!-- Lazos del moño -->
+          <path d="M80 52 C58 20 24 26 36 46 C44 58 66 54 80 52 Z" fill="url(#grad-gold)"/>
+          <path d="M80 52 C102 20 136 26 124 46 C116 58 94 54 80 52 Z" fill="url(#grad-gold)"/>
+          <path d="M80 52 C74 40 70 34 78 28 M80 52 C86 40 90 34 82 28" fill="none" stroke-width="1.4"/>
+          <!-- Colas del lazo -->
+          <path d="M80 54 C70 72 58 82 52 78 M80 54 C90 72 102 82 108 78" fill="none" stroke-width="1.6"/>
+          <!-- Nudo con gema -->
+          <ellipse cx="80" cy="50" rx="8" ry="7" fill="url(#grad-gold)"/>
+          <circle cx="80" cy="50" r="3.4" fill="url(#grad-gem)"/>
+        </g>
+        <g fill="#fffdf0" opacity=".85">
+          <circle cx="46" cy="90" r="1.3"/>
+          <circle cx="112" cy="120" r="1.3"/>
+          <circle cx="80" cy="140" r="1.1"/>
+        </g>
+      </symbol>
+
+      <!-- ✦ Ave pequeña -->
+      <symbol id="svg-bird" viewBox="0 0 40 20">
+        <path d="M4 12 Q12 2 20 10 Q28 2 36 12" fill="none" stroke="url(#grad-gold)" stroke-width="2.2" stroke-linecap="round"/>
+      </symbol>
+
+      <!-- ✦ Teléfono (para la indicación de sacudir) -->
+      <symbol id="svg-phone" viewBox="0 0 48 72">
+        <rect x="8" y="4" width="32" height="64" rx="7" fill="none" stroke="currentColor" stroke-width="3"/>
+        <circle cx="24" cy="58" r="3" fill="currentColor"/>
+        <path d="M18 12 h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- ====================== SCRIPTS ====================== -->
+  <!-- GSAP para las transiciones cinematográficas (local; funciona sin internet) -->
+  <script src="js/lib/gsap.min.js"></script>
+  <script src="js/lib/MotionPathPlugin.min.js"></script>
+  <!-- Respaldo por CDN por si faltara la copia local -->
+  <script>
+    window.gsap || document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"><\/script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js"><\/script>');
+  </script>
+  <!-- Mejora progresiva: solo ocultamos el contenido para animarlo si GSAP existe.
+       Si GSAP no cargó, el contenido (nombre y datos) se muestra igualmente. -->
+  <script>
+    if (window.gsap) document.documentElement.classList.add('js-anim');
+  </script>
+
+  <!-- Módulos de la experiencia -->
+  <script src="js/config.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

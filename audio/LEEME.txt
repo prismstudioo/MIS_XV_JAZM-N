@@ -1,0 +1,22 @@
+SONIDO — ESTRUCTURA LISTA (SIN AUTOPLAY)
+=========================================
+
+La invitación ya tiene todo el sistema de sonido preparado, pero NO reproduce
+nada automáticamente. El audio se desbloquea con el primer toque del usuario
+(el botón "Toca para comenzar" de la portada), tal como exigen los navegadores.
+
+Para ACTIVAR los sonidos, coloca aquí estos archivos con EXACTAMENTE estos nombres:
+
+  ambient.mp3    → Música/ambiente suave en bucle (se inicia al comenzar).
+  bells.mp3      → Campanas (suenan al llegar a la Pantalla 4 · Ceremonia).
+  sparkle.mp3    → Destello/brillo mágico (transiciones y Pantalla 5).
+  butterfly.mp3  → Aleteo/efecto de mariposas (reservado para uso futuro).
+
+Si un archivo no existe, el sistema simplemente lo ignora sin errores.
+
+Dónde se controla en el código:
+  - index.html  → etiquetas <audio> con preload="none".
+  - js/effects.js → módulo "Sound" (unlock / play).
+  - js/navigation.js → llamadas play('snd-bells') / play('snd-sparkle') por pantalla.
+
+Ajusta el volumen en js/effects.js (opción "volume", 0 a 1).
