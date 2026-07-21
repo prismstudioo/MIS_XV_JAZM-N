@@ -56,15 +56,13 @@
       }
     }
 
-    // 2) SOLO en computadora: arrastrar el mouse rápido simula la sacudida.
-    //    En el celular NO se usa el dedo: la pantalla cambia únicamente al AGITAR.
+    // 2) Arrastre rápido: con el DEDO en el celular o con el MOUSE en la
+    //    computadora. Funciona además de la sacudida.
+    XV.Shake.attachPointer();
     if (!XV.support.touch) {
-      XV.Shake.attachPointer();
       setupFallback(false);             // teclado como apoyo extra en PC
     }
     wireShake();                        // garantiza callbacks + escucha (guardado)
-
-    updateHintText();
   }
 
   /* iOS: pide permiso del sensor en el primer toque (o al tocar la pista). */
