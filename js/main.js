@@ -56,12 +56,13 @@
       }
     }
 
-    // 2) Respaldo universal: arrastre rápido del dedo o del mouse.
-    XV.Shake.attachPointer();
+    // 2) SOLO en computadora: arrastrar el mouse rápido simula la sacudida.
+    //    En el celular NO se usa el dedo: la pantalla cambia únicamente al AGITAR.
+    if (!XV.support.touch) {
+      XV.Shake.attachPointer();
+      setupFallback(false);             // teclado como apoyo extra en PC
+    }
     wireShake();                        // garantiza callbacks + escucha (guardado)
-
-    // 3) Teclado como apoyo en computadora.
-    setupFallback(false);
 
     updateHintText();
   }
@@ -85,23 +86,14 @@
     hint.addEventListener('click', ask);
   }
 
-  /* Texto de la indicación según el dispositivo y el estado del sensor. */
+  /* Texto de la indicación según el dispositivo. */
   function updateHintText() {
     const t = hint.querySelector('.shake-hint__text');
     if (!t) return;
-    if (!XV.support.touch) {
-      // Computadora
-      t.textContent = 'Arrastra el mouse rápido de lado a lado para continuar';
-    } else if (XV.support.motion && XV.support.secure && (motionGranted || !XV.support.motionPermission)) {
-      // Celular con sensor listo
-      t.textContent = 'Agita el teléfono para continuar';
-    } else if (XV.support.motionPermission && XV.support.secure) {
-      // iOS a la espera del permiso
-      t.textContent = 'Toca la pantalla y agita para continuar';
-    } else {
-      // Celular sin sensor disponible (p. ej. sin https)
-      t.textContent = 'Mueve el dedo rápido de lado a lado para continuar';
-    }
+    // Computadora: arrastre del mouse. Celular: SIEMPRE sacudir.
+    t.textContent = XV.support.touch
+      ? 'Agita el teléfono para continuar'
+      : 'Arrastra el mouse rápido de lado a lado para continuar';
   }
 
   /* ------------------------------------------------------------
@@ -162,6 +154,9 @@
     // 2) Las flores entran flotando hacia las esquinas (alrededor del contenido).
     try { XV.Flowers.intro(); } catch (e) {}
 
+    // 2b) Cuenta regresiva hacia la fecha del evento.
+    try { startCountdown(); } catch (e) {}
+
     // 3) Prepara la navegación: agitar (celular) + arrastre (dedo/mouse) + teclado.
     try { setupNavigation(); } catch (e) {}
 
@@ -173,6 +168,36 @@
       const mega = s1.querySelector('.mega-title');
       if (mega && parseFloat(getComputedStyle(mega).opacity) < 0.05) forceRevealScreen1();
     }, 2000);
+  }
+
+  /* ------------------------------------------------------------
+     CUENTA REGRESIVA hacia la fecha del evento (Pantalla 3).
+     Un solo temporizador de 1 s que actualiza 4 números.
+     ------------------------------------------------------------ */
+  function startCountdown() {
+    const box = document.getElementById('countdown');
+    if (!box) return;
+    const target = new Date(cfg.eventDate).getTime();
+    const dEl = box.querySelector('[data-cd="days"]');
+    const hEl = box.querySelector('[data-cd="hours"]');
+    const mEl = box.querySelector('[data-cd="mins"]');
+    const sEl = box.querySelector('[data-cd="secs"]');
+    const pad = n => (n < 10 ? '0' + n : '' + n);
+
+    function tick() {
+      let diff = target - Date.now();
+      if (diff < 0) diff = 0;
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      if (dEl) dEl.textContent = pad(d);
+      if (hEl) hEl.textContent = pad(h);
+      if (mEl) mEl.textContent = pad(m);
+      if (sEl) sEl.textContent = pad(s);
+    }
+    tick();
+    setInterval(tick, 1000);
   }
 
   /* Muestra la Pantalla 1 y todo su contenido sin depender de animaciones. */

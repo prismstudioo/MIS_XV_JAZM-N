@@ -281,8 +281,8 @@
 
     /* Al llegar a una pantalla: sonidos temáticos opcionales */
     function onArrive(n) {
-      if (n === 4) XV.Sound.play('snd-bells', { volume: 0.5 });   // campanas (iglesia)
-      if (n === 5) XV.Sound.play('snd-sparkle', { volume: 0.4 }); // fuegos artificiales
+      if (n === 5) XV.Sound.play('snd-bells', { volume: 0.5 });   // campanas (iglesia)
+      if (n === 6) XV.Sound.play('snd-sparkle', { volume: 0.4 }); // fuegos artificiales
     }
 
     /* Avanza a la siguiente pantalla; si es la última, vuelve a la 1 */

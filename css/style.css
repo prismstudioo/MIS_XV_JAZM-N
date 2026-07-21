@@ -403,6 +403,57 @@ html.js-anim .name-title .char {
 }
 
 /* ---------- Datos de evento ---------- */
+/* ---------- Cuenta regresiva ---------- */
+.countdown {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: clamp(.25rem, 1.6vw, .7rem);
+  margin: .5rem 0;
+}
+.cd-unit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  min-width: clamp(52px, 17vw, 82px);
+  padding: clamp(.5rem, 2.4vw, .9rem) clamp(.3rem, 1.6vw, .6rem);
+  background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(31,122,90,.14));
+  border: 1px solid rgba(233,199,101,.5);
+  border-radius: 14px;
+  backdrop-filter: blur(8px) saturate(140%);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  box-shadow: 0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25), 0 0 18px rgba(233,199,101,.15);
+}
+.cd-num {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 8vw, 2.8rem);
+  line-height: 1;
+  color: var(--ivory);
+  text-shadow: 0 0 16px rgba(255,244,194,.5), 0 2px 6px rgba(0,0,0,.5);
+  font-variant-numeric: tabular-nums;
+}
+.cd-label {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(.5rem, 2.5vw, .72rem);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--gold-bright);
+}
+.cd-sep {
+  align-self: center;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.3rem, 6vw, 2.2rem);
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(233,199,101,.6);
+  opacity: .8;
+  animation: cdBlink 1s steps(1) infinite;
+}
+@keyframes cdBlink { 50% { opacity: .25; } }
+
 .place { font-family: 'Cinzel', serif; font-size: clamp(1rem, 4.6vw, 1.4rem); color: var(--gold-bright); letter-spacing: .06em; }
 .time  { font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 8vw, 2.6rem); color: var(--ivory); font-weight: 600; text-shadow: 0 0 16px rgba(255,244,194,.4); }
 .date  { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 4.6vw, 1.4rem); font-style: italic; color: var(--ivory-soft); }

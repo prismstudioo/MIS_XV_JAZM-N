@@ -27,7 +27,10 @@ XV.config = {
   parallax: { amount: 14 },
 
   /* --- Total de pantallas --- */
-  totalScreens: 7,
+  totalScreens: 8,
+
+  /* --- Fecha del evento para la cuenta regresiva (hora local) --- */
+  eventDate: '2026-10-03T18:00:00',
 };
 
 /* Detección de capacidades */

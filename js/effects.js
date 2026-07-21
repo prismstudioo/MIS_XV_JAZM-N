@@ -20,146 +20,196 @@
         - Capa mágica: explosión de destellos durante la sacudida.
      ============================================================ */
   const Particles = (function () {
+    const TAU = Math.PI * 2;
+
     let ambientCv, ambientCx, magicCv, magicCx, dpr = 1, W = 0, H = 0;
-    const ambient = [];
-    const magic = [];
     let running = false;
+
+    /* --- Límites según el dispositivo (prioriza 60 FPS en móvil) --- */
+    const isMobile   = !!(XV.support && XV.support.touch);
+    const MAX_MAGIC  = isMobile ? 300 : 600;                 // tope duro de partículas mágicas
+    const AMBIENT_N  = isMobile ? 30  : (cfg.particles.ambientCount || 60);
+    const EMIT_RATE  = isMobile ? 8   : 14;                  // nacimientos por frame al sacudir
+    const BURST_SCALE = isMobile ? 0.6 : 1;                  // escala de los estallidos
+
+    /* --- Sprites pre-renderizados: el "glow" se hornea UNA sola vez.
+       Así evitamos shadowBlur y trazado de paths por partícula (lo más
+       caro en GPU/CPU). En cada frame sólo hacemos drawImage. --- */
+    const SPARK_SS = 64, SPARK_REF = 4, SPARK_FACTOR = SPARK_SS / SPARK_REF; // 16
+    const DUST_DS  = 32, DUST_REF  = 4, DUST_FACTOR  = DUST_DS  / DUST_REF;  // 8
+    const sparkSprites = [];   // una chispa dorada por color
+    const dustSprites  = [];   // un punto de polvo por color
+
+    function buildSprites() {
+      sparkSprites.length = 0;
+      dustSprites.length = 0;
+
+      // Chispa de 4 puntas con brillo horneado
+      for (const color of GOLDS) {
+        const c = document.createElement('canvas');
+        c.width = c.height = SPARK_SS;
+        const g = c.getContext('2d');
+        g.translate(SPARK_SS / 2, SPARK_SS / 2);
+        g.fillStyle = color;
+        g.shadowColor = color;
+        g.shadowBlur = SPARK_REF * 4;
+        const r = SPARK_REF;
+        g.beginPath();
+        for (let k = 0; k < 4; k++) {
+          g.rotate(Math.PI / 2);
+          g.moveTo(0, 0);
+          g.quadraticCurveTo(r * 0.5, r * 0.5, 0, r * 2.4);
+          g.quadraticCurveTo(-r * 0.5, r * 0.5, 0, 0);
+        }
+        g.fill();
+        sparkSprites.push(c);
+      }
+
+      // Polvo dorado: punto suave con degradado radial (glow sin shadowBlur)
+      for (const color of GOLDS) {
+        const c = document.createElement('canvas');
+        c.width = c.height = DUST_DS;
+        const g = c.getContext('2d');
+        const cen = DUST_DS / 2;
+        const grad = g.createRadialGradient(cen, cen, 0, cen, cen, cen);
+        grad.addColorStop(0, color);
+        grad.addColorStop(0.25, color);
+        grad.addColorStop(1, color + '00');   // mismo color, alfa 0
+        g.fillStyle = grad;
+        g.beginPath();
+        g.arc(cen, cen, cen, 0, TAU);
+        g.fill();
+        dustSprites.push(c);
+      }
+    }
+
+    /* --- Polvo ambiental (cantidad fija, se reciclan al salir de pantalla) --- */
+    const ambient = [];
+    function makeAmbient() {
+      return {
+        x: rand(0, W), y: rand(0, H),
+        r: rand(0.6, 2.6),
+        vy: rand(-0.15, -0.5),
+        vx: rand(-0.25, 0.25),
+        a: rand(0.15, 0.75),
+        tw: rand(0.008, 0.03),
+        p: rand(0, TAU),
+        s: (Math.random() * dustSprites.length) | 0,   // índice de sprite
+      };
+    }
+    function initAmbient() {
+      ambient.length = 0;
+      for (let i = 0; i < AMBIENT_N; i++) ambient.push(makeAmbient());
+    }
+
+    /* --- POOL de partículas mágicas ---
+       Array de tamaño fijo. Las activas viven al frente (0..magicCount-1).
+       Nunca se crean ni se destruyen objetos: se reutilizan. --- */
+    const magic = new Array(MAX_MAGIC);
+    for (let i = 0; i < MAX_MAGIC; i++) {
+      magic[i] = { x: 0, y: 0, vx: 0, vy: 0, r: 1, life: 0, decay: 0.01, rot: 0, spin: 0, s: 0 };
+    }
+    let magicCount = 0;
+
+    // Toma un objeto libre del pool (o null si está lleno)
+    function spawn() {
+      if (magicCount >= MAX_MAGIC) return null;
+      return magic[magicCount++];
+    }
+
+    /* -- Emitir partículas mágicas mientras se sacude (intensity 0..1) -- */
+    function emitMagic(intensity) {
+      const n = Math.ceil(intensity * EMIT_RATE);
+      for (let i = 0; i < n; i++) {
+        const m = spawn();
+        if (!m) return;               // pool lleno: no crear más
+        const angle = rand(0, TAU);
+        const speed = rand(1, 7) * (0.5 + intensity);
+        m.x = rand(0, W); m.y = rand(H * 0.2, H * 0.85);
+        m.vx = Math.cos(angle) * speed;
+        m.vy = Math.sin(angle) * speed - rand(0.5, 2);
+        m.r = rand(1, 3.6); m.life = 1; m.decay = rand(0.006, 0.02);
+        m.rot = rand(0, TAU); m.spin = rand(-0.2, 0.2);
+        m.s = (Math.random() * sparkSprites.length) | 0;
+      }
+    }
+
+    /* -- Estallido puntual (transición entre pantallas) -- */
+    function burst(cx, cy, count) {
+      count = Math.round((count || 160) * BURST_SCALE);
+      for (let i = 0; i < count; i++) {
+        const m = spawn();
+        if (!m) return;
+        const angle = rand(0, TAU);
+        const speed = rand(2, 11);
+        m.x = cx; m.y = cy;
+        m.vx = Math.cos(angle) * speed;
+        m.vy = Math.sin(angle) * speed;
+        m.r = rand(1.2, 4); m.life = 1; m.decay = rand(0.008, 0.02);
+        m.rot = rand(0, TAU); m.spin = rand(-0.3, 0.3);
+        m.s = (Math.random() * sparkSprites.length) | 0;
+      }
+    }
 
     function resize() {
       const wasEmpty = (W === 0 || H === 0);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth;
       H = window.innerHeight;
-      // Si veníamos de un tamaño inválido, redistribuye el polvo ambiental
       if (wasEmpty && W > 0 && H > 0 && ambient.length) initAmbient();
-      [ambientCv, magicCv].forEach(cv => {
-        cv.width  = W * dpr;
-        cv.height = H * dpr;
-        cv.style.width  = W + 'px';
-        cv.style.height = H + 'px';
-      });
+      ambientCv.width  = W * dpr; ambientCv.height = H * dpr;
+      ambientCv.style.width = W + 'px'; ambientCv.style.height = H + 'px';
+      magicCv.width  = W * dpr; magicCv.height = H * dpr;
+      magicCv.style.width = W + 'px'; magicCv.style.height = H + 'px';
       ambientCx.setTransform(dpr, 0, 0, dpr, 0, 0);
       magicCx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    /* -- Partícula ambiental (polvo dorado flotante) -- */
-    function makeAmbient() {
-      return {
-        x: rand(0, W), y: rand(0, H),
-        r: rand(0.6, 2.6),
-        vy: rand(-0.15, -0.5),          // sube muy lento
-        vx: rand(-0.25, 0.25),
-        a: rand(0.15, 0.75),            // opacidad base
-        tw: rand(0.008, 0.03),          // velocidad de parpadeo
-        p: rand(0, Math.PI * 2),        // fase de parpadeo
-        c: pick(GOLDS),
-      };
-    }
-
-    function initAmbient() {
-      ambient.length = 0;
-      for (let i = 0; i < cfg.particles.ambientCount; i++) ambient.push(makeAmbient());
-    }
-
-    /* -- Emitir partículas mágicas (durante la sacudida) --
-       intensity 0..1 controla cuántas nacen por frame. */
-    function emitMagic(intensity) {
-      if (magic.length >= cfg.particles.maxMagic) return;
-      const n = Math.ceil(intensity * 14);
-      for (let i = 0; i < n; i++) {
-        const angle = rand(0, Math.PI * 2);
-        const speed = rand(1, 7) * (0.5 + intensity);
-        magic.push({
-          x: rand(0, W),
-          y: rand(H * 0.2, H * 0.85),
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - rand(0.5, 2),
-          r: rand(1, 3.6),
-          life: 1,
-          decay: rand(0.006, 0.02),
-          c: pick(GOLDS),
-          spin: rand(-0.2, 0.2),
-          rot: rand(0, Math.PI * 2),
-        });
-      }
-    }
-
-    /* -- Estallido puntual (transición entre pantallas) -- */
-    function burst(cx, cy, count) {
-      count = count || 160;
-      for (let i = 0; i < count; i++) {
-        const angle = rand(0, Math.PI * 2);
-        const speed = rand(2, 11);
-        magic.push({
-          x: cx, y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: rand(1.2, 4),
-          life: 1,
-          decay: rand(0.008, 0.02),
-          c: pick(GOLDS),
-          spin: rand(-0.3, 0.3),
-          rot: rand(0, Math.PI * 2),
-        });
-      }
-    }
-
-    /* -- Dibujo de un destello en forma de chispa de 4 puntas -- */
-    function drawSpark(cx, x, y, r, color, alpha, rot) {
-      cx.save();
-      cx.globalAlpha = alpha;
-      cx.translate(x, y);
-      cx.rotate(rot);
-      cx.fillStyle = color;
-      cx.shadowBlur = r * 4;
-      cx.shadowColor = color;
-      cx.beginPath();
-      for (let i = 0; i < 4; i++) {
-        cx.rotate(Math.PI / 2);
-        cx.moveTo(0, 0);
-        cx.quadraticCurveTo(r * 0.5, r * 0.5, 0, r * 2.4);
-        cx.quadraticCurveTo(-r * 0.5, r * 0.5, 0, 0);
-      }
-      cx.fill();
-      cx.restore();
-    }
-
     function frame() {
-      /* Revalida dimensiones si la ventana cambió sin disparar 'resize'
-         (p. ej. rotación, barras del navegador, entornos de previsualización) */
       if (W !== window.innerWidth || H !== window.innerHeight) resize();
 
-      /* --- Ambiental --- */
+      /* --- Polvo ambiental (drawImage de sprites, sin shadowBlur) --- */
       ambientCx.clearRect(0, 0, W, H);
-      for (const p of ambient) {
+      for (let k = 0; k < ambient.length; k++) {
+        const p = ambient[k];
         p.x += p.vx; p.y += p.vy; p.p += p.tw;
         if (p.y < -10) { p.y = H + 10; p.x = rand(0, W); }
         if (p.x < -10) p.x = W + 10; else if (p.x > W + 10) p.x = -10;
         const a = p.a * (0.55 + 0.45 * Math.sin(p.p));
+        const size = DUST_FACTOR * p.r;
         ambientCx.globalAlpha = a;
-        ambientCx.fillStyle = p.c;
-        ambientCx.shadowBlur = p.r * 3;
-        ambientCx.shadowColor = p.c;
-        ambientCx.beginPath();
-        ambientCx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ambientCx.fill();
+        ambientCx.drawImage(dustSprites[p.s], p.x - size * 0.5, p.y - size * 0.5, size, size);
       }
       ambientCx.globalAlpha = 1;
-      ambientCx.shadowBlur = 0;
 
-      /* --- Mágicas --- */
+      /* --- Mágicas (pool + reciclaje O(1) por intercambio, sin splice) --- */
       magicCx.clearRect(0, 0, W, H);
-      for (let i = magic.length - 1; i >= 0; i--) {
+      let i = 0;
+      while (i < magicCount) {
         const m = magic[i];
         m.x += m.vx; m.y += m.vy;
         m.vy += 0.05;                 // gravedad ligera
         m.vx *= 0.99;
         m.rot += m.spin;
         m.life -= m.decay;
-        if (m.life <= 0) { magic.splice(i, 1); continue; }
-        drawSpark(magicCx, m.x, m.y, m.r, m.c, Math.max(0, m.life), m.rot);
+        if (m.life <= 0) {
+          // Reciclar: intercambiar con la última activa y reducir el conteo.
+          const last = magic[magicCount - 1];
+          magic[magicCount - 1] = m;
+          magic[i] = last;
+          magicCount--;
+          continue;                   // reprocesa el objeto que quedó en i
+        }
+        const size = SPARK_FACTOR * m.r;
+        magicCx.globalAlpha = m.life;
+        magicCx.save();
+        magicCx.translate(m.x, m.y);
+        magicCx.rotate(m.rot);
+        magicCx.drawImage(sparkSprites[m.s], -size * 0.5, -size * 0.5, size, size);
+        magicCx.restore();
+        i++;
       }
-      magicCx.shadowBlur = 0;
+      magicCx.globalAlpha = 1;
 
       if (running) requestAnimationFrame(frame);
     }
@@ -175,12 +225,13 @@
       magicCv   = document.getElementById('magic-canvas');
       ambientCx = ambientCv.getContext('2d');
       magicCx   = magicCv.getContext('2d');
+      buildSprites();
       resize();
       initAmbient();
       window.addEventListener('resize', () => { resize(); initAmbient(); });
     }
 
-    return { init, start, emitMagic, burst, clearMagic: () => (magic.length = 0) };
+    return { init, start, emitMagic, burst, clearMagic: () => (magicCount = 0) };
   })();
 
   /* ============================================================
