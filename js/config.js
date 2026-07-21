@@ -7,9 +7,9 @@ window.XV = window.XV || {};
 XV.config = {
   /* --- Navegación por sacudida --- */
   shake: {
-    threshold: 12,      // sensibilidad: aceleración mínima para contar como "sacudida"
-    holdMs: 1600,       // tiempo que debe sostenerse la sacudida (~1.6 s)
-    pointerSpeed: 1.0,  // computadora: velocidad de arrastre (px/ms) para contar como sacudida
+    threshold: 9,       // sensibilidad: aceleración mínima para contar como "sacudida"
+    holdMs: 1100,       // tiempo que debe sostenerse la sacudida (~1.1 s)
+    pointerSpeed: 0.9,  // arrastre rápido del dedo/mouse (px/ms) para contar como sacudida
   },
 
   /* --- Densidad de efectos (ajusta rendimiento) --- */
@@ -36,4 +36,7 @@ XV.support = {
   motionPermission: typeof DeviceMotionEvent !== 'undefined'
       && typeof DeviceMotionEvent.requestPermission === 'function',
   reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  // Los sensores de movimiento SÓLO funcionan en contexto seguro (https).
+  secure: window.isSecureContext !== false,
+  touch: (('ontouchstart' in window) || navigator.maxTouchPoints > 0),
 };

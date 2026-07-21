@@ -30,32 +30,78 @@
      Permiso de movimiento (iOS 13+ lo exige tras un gesto del usuario).
      Como no hay portada, lo pedimos en la PRIMERA interacción táctil.
      ------------------------------------------------------------ */
+  let motionGranted = false;
+
   function requestMotionPermission() {
     if (XV.support.motionPermission) {
       return DeviceMotionEvent.requestPermission()
         .then(state => state === 'granted')
         .catch(() => false);
     }
-    return Promise.resolve(XV.support.motion);
+    return Promise.resolve(XV.support.motion && XV.support.secure);
   }
 
-  function armMotionOnFirstGesture() {
-    // Android / navegadores sin permiso explícito: se conecta directo.
-    if (XV.support.motion && !XV.support.motionPermission) {
-      wireShake();
-      return;
+  /* Prepara TODAS las formas de avanzar:
+     - Celular: agitar (acelerómetro). En iOS se pide permiso al primer toque.
+     - Respaldo universal: mover el dedo / mouse rápido de lado a lado.
+     - PC: además, mantener la barra espaciadora. */
+  function setupNavigation() {
+    // 1) Sacudida real del teléfono (necesita contexto seguro https)
+    if (XV.support.motion && XV.support.secure) {
+      if (XV.support.motionPermission) {
+        enableIOSPermission();          // iOS 13+ exige permiso tras un gesto
+      } else {
+        motionGranted = true;
+        wireShake();                    // Android: directo
+      }
     }
-    // iOS: al primer toque pedimos permiso y desbloqueamos el audio.
-    const onFirst = () => {
+
+    // 2) Respaldo universal: arrastre rápido del dedo o del mouse.
+    XV.Shake.attachPointer();
+    wireShake();                        // garantiza callbacks + escucha (guardado)
+
+    // 3) Teclado como apoyo en computadora.
+    setupFallback(false);
+
+    updateHintText();
+  }
+
+  /* iOS: pide permiso del sensor en el primer toque (o al tocar la pista). */
+  function enableIOSPermission() {
+    const ask = () => {
       XV.Sound.unlock();
       requestMotionPermission().then(granted => {
+        motionGranted = !!granted;
         if (granted) wireShake();
+        updateHintText();
       });
-      window.removeEventListener('pointerdown', onFirst);
-      window.removeEventListener('touchend', onFirst);
+      window.removeEventListener('pointerdown', ask);
+      hint.removeEventListener('click', ask);
     };
-    window.addEventListener('pointerdown', onFirst, { once: false });
-    window.addEventListener('touchend', onFirst, { once: false });
+    window.addEventListener('pointerdown', ask, { once: true });
+    // La pista de sacudir también activa el sensor si la tocan.
+    hint.style.pointerEvents = 'auto';
+    hint.style.cursor = 'pointer';
+    hint.addEventListener('click', ask);
+  }
+
+  /* Texto de la indicación según el dispositivo y el estado del sensor. */
+  function updateHintText() {
+    const t = hint.querySelector('.shake-hint__text');
+    if (!t) return;
+    if (!XV.support.touch) {
+      // Computadora
+      t.textContent = 'Arrastra el mouse rápido de lado a lado para continuar';
+    } else if (XV.support.motion && XV.support.secure && (motionGranted || !XV.support.motionPermission)) {
+      // Celular con sensor listo
+      t.textContent = 'Agita el teléfono para continuar';
+    } else if (XV.support.motionPermission && XV.support.secure) {
+      // iOS a la espera del permiso
+      t.textContent = 'Toca la pantalla y agita para continuar';
+    } else {
+      // Celular sin sensor disponible (p. ej. sin https)
+      t.textContent = 'Mueve el dedo rápido de lado a lado para continuar';
+    }
   }
 
   /* ------------------------------------------------------------
@@ -116,22 +162,8 @@
     // 2) Las flores entran flotando hacia las esquinas (alrededor del contenido).
     try { XV.Flowers.intro(); } catch (e) {}
 
-    // 3) Navegación por sacudida en el celular.
-    try { armMotionOnFirstGesture(); } catch (e) {}
-
-    // 4) En COMPUTADORA: arrastrar el mouse rápido de lado a lado simula la sacudida.
-    try {
-      if (window.matchMedia('(pointer: fine)').matches) {
-        XV.Shake.attachPointer();
-        wireShake();
-        const t = hint.querySelector('.shake-hint__text');
-        if (t) t.textContent = 'Arrastra el mouse rápido de lado a lado para continuar';
-        showHintSoon();
-      }
-    } catch (e) {}
-
-    // 5) Teclado como apoyo extra (mantener Espacio ~1.6 s).
-    try { setupFallback(false); } catch (e) {}
+    // 3) Prepara la navegación: agitar (celular) + arrastre (dedo/mouse) + teclado.
+    try { setupNavigation(); } catch (e) {}
 
     // 6) Red de seguridad: si por lo que sea la Pantalla 1 quedó oculta,
     //    la revelamos sí o sí a los 2 segundos.
@@ -219,11 +251,57 @@
   });
 
   /* ------------------------------------------------------------
-     Arranque
+     PRECARGA · espera a que carguen las imágenes y las fuentes
+     antes de revelar la experiencia (que "cargue bien toda la página").
      ------------------------------------------------------------ */
+  function preload() {
+    const loaderBar = document.querySelector('.loader__bar i');
+    const assets = ['imagenes/fondo.png', 'imagenes/flores.png'];
+    let done = 0;
+    const total = assets.length + 1; // +1 por las fuentes
+    const bump = () => {
+      done++;
+      if (loaderBar) loaderBar.style.width = Math.min(100, (done / total) * 100) + '%';
+    };
+
+    const imgPromises = assets.map(src => new Promise(res => {
+      const im = new Image();
+      im.onload = im.onerror = () => { bump(); res(); };
+      im.src = src;
+    }));
+
+    const fontsP = (document.fonts && document.fonts.ready)
+      ? document.fonts.ready.then(() => bump()).catch(() => bump())
+      : Promise.resolve(bump());
+
+    // No esperar más de 5 s aunque algo tarde (evita quedarse en la carga).
+    const safety = new Promise(res => setTimeout(res, 5000));
+
+    return Promise.race([Promise.all([...imgPromises, fontsP]), safety]);
+  }
+
+  function hideLoader() {
+    const loader = document.getElementById('loader');
+    if (!loader) return;
+    const bar = loader.querySelector('.loader__bar i');
+    if (bar) bar.style.width = '100%';
+    loader.classList.add('is-hidden');
+    setTimeout(() => { if (loader.parentNode) loader.parentNode.removeChild(loader); }, 1000);
+  }
+
+  /* ------------------------------------------------------------
+     Arranque: precargar → ocultar loader → iniciar la experiencia
+     ------------------------------------------------------------ */
+  function boot() {
+    preload().then(() => {
+      hideLoader();
+      beginExperience();
+    });
+  }
+
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', beginExperience);
+    document.addEventListener('DOMContentLoaded', boot);
   } else {
-    beginExperience();
+    boot();
   }
 })();

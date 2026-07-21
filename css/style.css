@@ -606,6 +606,41 @@ html.js-anim .reveal { opacity: 0; }
 @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
 /* ============================================================
+   PANTALLA DE CARGA
+   ============================================================ */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10vh 10vw;
+  background:
+    radial-gradient(ellipse at center, rgba(11,61,46,.85), rgba(4,20,14,.97)),
+    var(--emerald-deep);
+  transition: opacity .9s var(--ease-lux), visibility .9s;
+}
+#loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader__box { text-align: center; display: flex; flex-direction: column; align-items: center; gap: .8rem; }
+.loader__crown { width: clamp(120px, 32vw, 180px); animation: floatY 4.5s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(233,199,101,.6)); }
+.loader__title { font-family: 'Cinzel', serif; font-weight: 800; font-size: clamp(2rem, 10vw, 3.6rem); }
+.loader__name { font-family: 'Great Vibes', cursive; font-size: clamp(1.5rem, 7vw, 2.4rem); color: var(--ivory); text-shadow: 0 0 14px rgba(255,244,194,.4); }
+.loader__bar {
+  margin-top: .8rem;
+  width: min(60vw, 240px); height: 3px;
+  background: rgba(255,244,194,.16);
+  border-radius: 3px; overflow: hidden;
+}
+.loader__bar i {
+  display: block; height: 100%; width: 0%;
+  background: linear-gradient(90deg, #a67c1a, #e9c765, #fff4c2);
+  box-shadow: 0 0 12px var(--gold);
+  transition: width .35s ease;
+}
+.loader__hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: .95rem; color: rgba(253,247,230,.6); letter-spacing: .04em; }
+
+/* ============================================================
    UTILIDADES / RENDIMIENTO
    ============================================================ */
 .will-anim { will-change: transform, opacity, filter; }
