@@ -316,8 +316,12 @@
     function init() {
       const back  = document.getElementById('butterflies-back');
       const front = document.getElementById('butterflies-front');
-      for (let i = 0; i < cfg.butterflies.back; i++)  make(back, i);
-      for (let i = 0; i < cfg.butterflies.front; i++) make(front, i);
+      // Menos mariposas en celular (cada una anima varias alas + sombra).
+      const mobile = !!(XV.support && XV.support.touch);
+      const nb = mobile ? 2 : cfg.butterflies.back;
+      const nf = mobile ? 1 : cfg.butterflies.front;
+      for (let i = 0; i < nb; i++) make(back, i);
+      for (let i = 0; i < nf; i++) make(front, i);
     }
 
     return { init };

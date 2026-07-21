@@ -694,6 +694,31 @@ html.js-anim .reveal { opacity: 0; }
 .loader__hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: .95rem; color: rgba(253,247,230,.6); letter-spacing: .04em; }
 
 /* ============================================================
+   MODO LIGERO (celulares) · reduce los efectos que más cuestan
+   en GPU/CPU para mantener 60 FPS. Se mantiene la misma estética.
+   ============================================================ */
+/* backdrop-filter (blur en cristal) es de lo más caro en móvil:
+   se reemplaza por un fondo semi-sólido con el mismo look. */
+html.perf-lite .glass,
+html.perf-lite .cd-unit {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: linear-gradient(160deg, rgba(12,52,40,.90), rgba(8,40,30,.93));
+}
+/* Los resplandores: sin animar el blur (re-desenfocar cada frame es carísimo)
+   y con radio menor. Quedan estáticos y compuestos una sola vez. */
+html.perf-lite .glow { filter: blur(30px); animation: none; opacity: .5; }
+html.perf-lite .glow--center { opacity: .4; }
+html.perf-lite .light-shaft { animation: none; opacity: .4; }
+/* Sombras más simples en elementos que se mueven constantemente. */
+html.perf-lite .butterfly { filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
+html.perf-lite .flower-img { filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
+/* El reflejo bajo "MIS 15 AÑOS" duplica el texto con máscara (costoso). */
+html.perf-lite .mega-title .shimmer-text::after { display: none; }
+/* Medallón de las ilustraciones sin latir. */
+html.perf-lite .illustration::after { animation: none; }
+
+/* ============================================================
    UTILIDADES / RENDIMIENTO
    ============================================================ */
 .will-anim { will-change: transform, opacity, filter; }

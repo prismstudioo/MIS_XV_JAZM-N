@@ -91,18 +91,26 @@
      Movimiento muy lento y sutil (unos pocos píxeles).
      ============================================================ */
   const Parallax = (function () {
-    const amount = cfg.parallax.amount;
-    let tx = 0, ty = 0, cx = 0, cy = 0;
-    const atmosphere = () => document.getElementById('atmosphere');
+    const mobile = !!(XV.support && XV.support.touch);
+    const amount = cfg.parallax.amount * (mobile ? 0.6 : 1);
+    let tx = 0, ty = 0, cx = 0, cy = 0, lastX = 1e9, lastY = 1e9;
+    let atm = null;
 
     function loop() {
-      // Suavizado (lerp) para un movimiento perezoso y elegante
-      cx += (tx - cx) * 0.04;
-      cy += (ty - cy) * 0.04;
-      document.body.style.setProperty('--bg-x', cx.toFixed(2) + 'px');
-      document.body.style.setProperty('--bg-y', cy.toFixed(2) + 'px');
-      const atm = atmosphere();
-      if (atm) atm.style.transform = `translate3d(${(-cx * 1.8).toFixed(2)}px, ${(-cy * 1.8).toFixed(2)}px, 0)`;
+      cx += (tx - cx) * 0.05;
+      cy += (ty - cy) * 0.05;
+      // Solo escribe en el DOM si hubo movimiento perceptible: evita
+      // repintados constantes cuando el fondo está en reposo.
+      if (Math.abs(cx - lastX) > 0.08 || Math.abs(cy - lastY) > 0.08) {
+        lastX = cx; lastY = cy;
+        document.body.style.setProperty('--bg-x', cx.toFixed(2) + 'px');
+        document.body.style.setProperty('--bg-y', cy.toFixed(2) + 'px');
+        // En celular NO movemos la atmósfera (mover capas con blur + blend
+        // fuerza recomposición y traba). Solo el fondo, que es composición GPU.
+        if (!mobile && atm) {
+          atm.style.transform = `translate3d(${(-cx * 1.8).toFixed(2)}px, ${(-cy * 1.8).toFixed(2)}px, 0)`;
+        }
+      }
       requestAnimationFrame(loop);
     }
 
@@ -120,7 +128,8 @@
     }
 
     function init() {
-      window.addEventListener('pointermove', onPointer, { passive: true });
+      atm = document.getElementById('atmosphere');
+      if (!mobile) window.addEventListener('pointermove', onPointer, { passive: true });
       window.addEventListener('deviceorientation', onOrient, { passive: true });
       requestAnimationFrame(loop);
     }

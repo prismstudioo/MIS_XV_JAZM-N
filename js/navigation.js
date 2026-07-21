@@ -110,6 +110,15 @@
     let current = 1;
     let animating = false;
 
+    /* --- Auto-avance: cada pantalla, al terminar su animación, espera
+       `dwellMs` y pasa sola a la siguiente. --- */
+    let auto = false;
+    let dwellMs = 4000;          // pausa tras terminar la animación (4 s)
+    let advTimer = null;
+    const TW_SPEED = 30;         // velocidad de la máquina de escribir (ms/letra)
+    // En celular evitamos animar 'filter: blur' (re-desenfocar cada frame traba).
+    const mobile = !!(XV.support && XV.support.touch);
+
     const $ = sel => document.querySelector(sel);
     const $$ = sel => Array.from(document.querySelectorAll(sel));
     const screenEl = n => document.querySelector(`.screen[data-screen="${n}"]`);
@@ -130,21 +139,57 @@
         const type = el.dataset.anim || 'up';
         gsap.killTweensOf(el);
         let from;
-        if (type === 'pop')        from = { opacity: 0, scale: 0.7, filter: 'blur(12px)' };
+        if (type === 'pop')        from = { opacity: 0, scale: 0.7 };
         else if (type === 'crown') from = { opacity: 0, y: -40, scale: 0.6, rotation: -8 };
-        else /* up */              from = { opacity: 0, y: 34, filter: 'blur(6px)' };
+        else /* up */              from = { opacity: 0, y: 34 };
 
-        const delay = el.dataset.delay != null ? parseFloat(el.dataset.delay) : (0.25 + i * 0.18);
-        gsap.fromTo(el, from, {
-          opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, filter: 'blur(0px)',
-          duration: 1.2, delay: delay, ease: 'power3.out',
-        });
+        const to = {
+          opacity: 1, x: 0, y: 0, scale: 1, rotation: 0,
+          duration: 1.2, delay: el.dataset.delay != null ? parseFloat(el.dataset.delay) : (0.25 + i * 0.18),
+          ease: 'power3.out',
+        };
+        // El desenfoque solo en escritorio (en celular pesa demasiado).
+        if (!mobile) {
+          from.filter = (type === 'up') ? 'blur(6px)' : 'blur(12px)';
+          to.filter = 'blur(0px)';
+        }
+        gsap.fromTo(el, from, to);
       });
 
       // Efectos especiales por pantalla
       const n = +screen.dataset.screen;
       if (n === 1) revealNameByLetter(screen);
       if (n === 2) typewriter(screen);
+
+      // Programa el cambio automático a la siguiente pantalla.
+      scheduleAutoAdvance(screen);
+    }
+
+    /* Calcula cuánto dura la animación de entrada de una pantalla (ms),
+       para esperar a que TERMINE antes de la pausa de 4 s. */
+    function entranceMs(screen) {
+      const n = +screen.dataset.screen;
+      let maxEnd = 0.4;
+      screen.querySelectorAll('.reveal').forEach((el, i) => {
+        const delay = el.dataset.delay != null ? parseFloat(el.dataset.delay) : (0.25 + i * 0.18);
+        if (delay + 1.2 > maxEnd) maxEnd = delay + 1.2;   // +1.2 s de duración
+      });
+      let ms = maxEnd * 1000;
+      if (n === 1) ms = Math.max(ms, 650 + 22 * 80 + 400);          // nombre letra por letra
+      if (n === 2) {                                                 // máquina de escribir
+        const p = screen.querySelector('[data-typewriter]');
+        const len = p ? (p.dataset.typewriter || '').length : 0;
+        ms = Math.max(ms, len * TW_SPEED + 600);
+      }
+      return ms;
+    }
+
+    /* Programa el auto-avance: entrada + pausa, luego a la siguiente. */
+    function scheduleAutoAdvance(screen) {
+      clearTimeout(advTimer);
+      if (!auto) return;
+      const wait = entranceMs(screen) + dwellMs;
+      advTimer = setTimeout(next, wait);
     }
 
     /* --- PANTALLA 1: nombre letra por letra con luz dorada recorriéndolo --- */
@@ -197,7 +242,7 @@
         // Cada pocas letras, un pequeño destello (letras iluminándose)
         if (i % 12 === 0) XV.Particles.emitMagic(0.15);
         i++;
-      }, 42);
+      }, TW_SPEED);
     }
 
     /* --- Pequeños destellos alrededor de un elemento (sparkles) --- */
@@ -219,6 +264,7 @@
        estalla en partículas, y entra la siguiente pantalla. */
     function goTo(n) {
       if (animating || n === current) return;
+      clearTimeout(advTimer);       // evita solapes con el auto-avance
 
       const outEl = screenEl(current);
       const inEl = screenEl(n);
@@ -250,11 +296,13 @@
       });
 
       // SALIDA: el contenido asciende, se agranda, se difumina y se disuelve
-      tl.to(inner, {
-        opacity: 0, scale: 1.28, filter: 'blur(14px)', y: -34,
+      const outVars = {
+        opacity: 0, scale: 1.28, y: -34,
         duration: 0.85, ease: 'power2.inOut',
         onUpdate: () => XV.Particles.emitMagic(0.4),   // polvo dorado continuo
-      }, 0);
+      };
+      if (!mobile) outVars.filter = 'blur(14px)';
+      tl.to(inner, outVars, 0);
 
       // Punto medio: intercambio de pantallas con un nuevo destello
       tl.add(() => {
@@ -269,12 +317,13 @@
 
         // Restablecer la pantalla saliente para futuras visitas
         gsap.set(outEl, { opacity: 0, visibility: 'hidden' });
-        gsap.set(inner, { opacity: 1, scale: 1, filter: 'blur(0px)', y: 0 });
+        gsap.set(inner, { opacity: 1, scale: 1, y: 0, filter: mobile ? 'none' : 'blur(0px)' });
 
         // ENTRADA: emerge desde el destello, nítida y elegante
-        gsap.fromTo(nextInner,
-          { opacity: 0, scale: 0.92, filter: 'blur(12px)', y: 24 },
-          { opacity: 1, scale: 1, filter: 'blur(0px)', y: 0, duration: 1.1, ease: 'expo.out' });
+        const inFrom = { opacity: 0, scale: 0.92, y: 24 };
+        const inTo = { opacity: 1, scale: 1, y: 0, duration: 1.1, ease: 'expo.out' };
+        if (!mobile) { inFrom.filter = 'blur(12px)'; inTo.filter = 'blur(0px)'; }
+        gsap.fromTo(nextInner, inFrom, inTo);
         animateIn(inEl);
       }, '+=0.04');
     }
@@ -296,7 +345,18 @@
       animateIn(screenEl(1));
     }
 
-    return { init, next, goTo, animateIn, get current() { return current; }, get animating() { return animating; } };
+    /* Activa el cambio automático de pantallas (pausa en ms tras la animación). */
+    function startAuto(ms) {
+      auto = true;
+      if (typeof ms === 'number') dwellMs = ms;
+      scheduleAutoAdvance(screenEl(current));
+    }
+
+    return {
+      init, next, goTo, animateIn, startAuto,
+      get current() { return current; },
+      get animating() { return animating; },
+    };
   })();
 
   XV.Shake = Shake;

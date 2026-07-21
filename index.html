@@ -11,8 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Great+Vibes&family=Alex+Brush&display=swap" rel="stylesheet" />
 
+  <!-- Modo ligero para celulares (reduce efectos costosos → 60 FPS) -->
+  <script>
+    if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
+      document.documentElement.classList.add('perf-lite');
+    }
+  </script>
+
   <!-- ====================== ESTILOS ====================== -->
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 
 <body>
@@ -214,11 +221,6 @@
 
   <!-- Explosión de magia dorada al sacudir -->
   <canvas id="magic-canvas" aria-hidden="true"></canvas>
-
-  <!-- Barra de progreso de la sacudida (sin texto) -->
-  <div id="shake-hint" aria-hidden="true">
-    <div class="shake-hint__progress"><i></i></div>
-  </div>
 
   <!-- ====================== AUDIO (estructura lista, sin autoplay) ====================== -->
   <!-- Los archivos son opcionales: si no existen, el sistema falla en silencio.
@@ -462,10 +464,10 @@
   </script>
 
   <!-- Módulos de la experiencia -->
-  <script src="js/config.js?v=4"></script>
-  <script src="js/effects.js?v=4"></script>
-  <script src="js/scene.js?v=4"></script>
-  <script src="js/navigation.js?v=4"></script>
-  <script src="js/main.js?v=4"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/effects.js?v=6"></script>
+  <script src="js/scene.js?v=6"></script>
+  <script src="js/navigation.js?v=6"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>

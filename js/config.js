@@ -29,6 +29,9 @@ XV.config = {
   /* --- Total de pantallas --- */
   totalScreens: 8,
 
+  /* --- Cambio automático de pantalla: pausa (ms) tras terminar la animación --- */
+  autoAdvanceMs: 7000,
+
   /* --- Fecha del evento para la cuenta regresiva (hora local) --- */
   eventDate: '2026-10-03T18:00:00',
 };
