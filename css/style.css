@@ -548,13 +548,16 @@ html.js-anim .name-title .char {
   background-repeat: no-repeat;
   filter: drop-shadow(0 0 4px rgba(233,199,101,.7));
 }
-.field { position: relative; display: flex; flex-direction: column; gap: .55rem; text-align: left; }
+.field { position: relative; display: flex; flex-direction: column; gap: .55rem; text-align: left; min-width: 0; }
 .field__label {
   font-family: 'Cinzel', serif; font-size: .78rem; letter-spacing: .24em;
   text-transform: uppercase; color: var(--gold-bright);
   text-shadow: 0 0 10px rgba(233,199,101,.4);
 }
 .field input {
+  width: 100%;                 /* que el campo llene su columna y NO se salga */
+  min-width: 0;
+  box-sizing: border-box;
   font-family: 'Cormorant Garamond', serif; font-size: 1.2rem;
   color: var(--ivory);
   background: linear-gradient(rgba(7,42,30,.55), rgba(7,42,30,.35));
@@ -784,10 +787,16 @@ html.js-anim .reveal { opacity: 0; }
 .rsvp-status.is-ok  { color: #8ff0c8; text-shadow: 0 0 12px rgba(143,240,200,.4); }
 .rsvp-status.is-err { color: #ffd7a0; }
 
-.field-row { display: flex; gap: .8rem; align-items: flex-end; }
-.field--grow { flex: 1 1 auto; }
-.field--num { flex: 0 0 clamp(78px, 22vw, 104px); }
-.field--num input { text-align: center; }
+.field-row { display: flex; gap: .7rem; align-items: flex-end; width: 100%; }
+.field--grow { flex: 1 1 auto; min-width: 0; }
+.field--num { flex: 0 0 clamp(84px, 24vw, 112px); }
+.field--num input { text-align: center; padding-left: .4rem; padding-right: .4rem; }
+/* Etiqueta más compacta para que "N.º de invitados" quepa en la columna angosta */
+.field--num .field__label {
+  font-size: clamp(.58rem, 2.6vw, .7rem);
+  letter-spacing: .08em;
+  line-height: 1.15;
+}
 
 .guest-list { display: flex; flex-direction: column; gap: .7rem; }
 .guest-list:empty { display: none; }
