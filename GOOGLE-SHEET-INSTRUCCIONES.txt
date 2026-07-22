@@ -1,0 +1,99 @@
+==========================================================
+  GUARDAR LAS CONFIRMACIONES (RSVP) EN TU GOOGLE SHEET
+==========================================================
+
+La página ya está lista para enviar los datos del formulario
+(Nombre completo, N.º de invitados y los nombres de los invitados)
+a tu hoja de Google. Solo falta conectar tu hoja con un pequeño
+"Apps Script". Toma unos 3 minutos. Sigue estos pasos:
+
+----------------------------------------------------------
+PASO 1 · Abrir el editor de scripts
+----------------------------------------------------------
+1. Abre tu hoja de Google:
+   https://docs.google.com/spreadsheets/d/1TAH53hZP9qU50A0l5XG9EJIf98_4V6ySFQ2-ENWbALk/edit
+2. En el menú superior ve a:  Extensiones  →  Apps Script
+
+----------------------------------------------------------
+PASO 2 · Pegar el código
+----------------------------------------------------------
+3. Borra todo lo que aparezca y pega EXACTAMENTE este código:
+
+------------------------- COPIAR DESDE AQUÍ -------------------------
+var SHEET_ID = '1TAH53hZP9qU50A0l5XG9EJIf98_4V6ySFQ2-ENWbALk';
+
+function doPost(e) {
+  try {
+    var ss = SpreadsheetApp.openById(SHEET_ID);
+    var sheet = ss.getSheets()[0];
+    // Encabezados en la fila 1 (solo la primera vez).
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['#', 'Nombre del invitado']);
+    }
+    var p = (e && e.parameter) ? e.parameter : {};
+
+    // Junta a quien confirma + sus invitados en una sola lista de nombres.
+    var nombres = [];
+    if (p.nombre) nombres.push(String(p.nombre).trim());
+    if (p.invitados) {
+      String(p.invitados).split(',').forEach(function (nm) {
+        nm = nm.trim();
+        if (nm) nombres.push(nm);
+      });
+    }
+
+    // Cada persona = una fila:  columna A = numeración,  columna B = nombre.
+    nombres.forEach(function (nm) {
+      var num = sheet.getLastRow();   // fila 1 = encabezado → 1er nombre = #1
+      sheet.appendRow([num, nm]);
+    });
+
+    return ContentService.createTextOutput('OK');
+  } catch (err) {
+    return ContentService.createTextOutput('ERROR: ' + err);
+  }
+}
+
+function doGet() {
+  return ContentService.createTextOutput('RSVP activo');
+}
+-------------------------- COPIAR HASTA AQUÍ ------------------------
+
+4. Guarda con el ícono del disquete (o Ctrl + S).
+
+----------------------------------------------------------
+PASO 3 · Publicar como aplicación web
+----------------------------------------------------------
+5. Arriba a la derecha haz clic en:  Implementar  →  Nueva implementación
+6. Haz clic en el engrane ⚙ y elige:  Aplicación web
+7. Configura así:
+      - Descripción:            RSVP XV (lo que quieras)
+      - Ejecutar como:          Yo (tu correo)
+      - Quién tiene acceso:     Cualquier persona
+8. Clic en  Implementar.
+9. La primera vez te pedirá permisos:
+      - "Autorizar acceso" → elige tu cuenta → "Configuración avanzada"
+        → "Ir a (nombre) (no seguro)" → "Permitir".
+10. Copia la URL que te da (termina en  /exec ). Se ve así:
+      https://script.google.com/macros/s/AKfycb.........../exec
+
+----------------------------------------------------------
+PASO 4 · Pegar la URL en la invitación
+----------------------------------------------------------
+11. Abre el archivo:  js/config.js
+12. Busca la línea:   sheetEndpoint: '',
+13. Pega tu URL entre las comillas, por ejemplo:
+        sheetEndpoint: 'https://script.google.com/macros/s/AKfycb..../exec',
+14. Guarda, vuelve a subir a Netlify y ¡listo!
+
+----------------------------------------------------------
+PROBAR
+----------------------------------------------------------
+- Abre la invitación, ve a la pantalla de Confirmación, llena el
+  nombre y el número de invitados, y presiona "Confirmar asistencia".
+- En unos segundos aparecerá una fila nueva en tu Google Sheet.
+
+Notas:
+- Mientras no pegues la URL, el botón agradece pero NO guarda nada.
+- Si cambias el código del script, debes volver a "Implementar →
+  Administrar implementaciones → editar (lápiz) → Nueva versión".

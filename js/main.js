@@ -52,8 +52,12 @@
 
     // 3) Las pantallas cambian SOLAS: al terminar su animación esperan unos
     //    segundos y pasan a la siguiente (sin sacudir ni tocar).
-    try { XV.Sound.unlock(); } catch (e) {}
     try { XV.Screens.startAuto(cfg.autoAdvanceMs); } catch (e) {}
+
+    // 3b) Formulario con invitados dinámicos + envío + música de fondo.
+    try { setupGuestFields(); } catch (e) {}
+    try { setupRsvpSubmit(); } catch (e) {}
+    try { setupMusic(); } catch (e) {}
 
     // 6) Red de seguridad: si por lo que sea la Pantalla 1 quedó oculta,
     //    la revelamos sí o sí a los 2 segundos.
@@ -113,6 +117,133 @@
       line.textContent = title.dataset.letters || '';
     }
     s1.querySelectorAll('.name-title .char').forEach(c => { c.style.opacity = '1'; c.style.transform = 'none'; });
+  }
+
+  /* ------------------------------------------------------------
+     FORMULARIO · genera campos "Invitado N" según el número escrito,
+     y pausa el auto-avance mientras se está llenando.
+     ------------------------------------------------------------ */
+  function setupGuestFields() {
+    const countInput = document.getElementById('guest-count');
+    const list = document.getElementById('guest-list');
+    const form = document.querySelector('.rsvp');
+    if (!countInput || !list) return;
+
+    function render() {
+      let n = parseInt(countInput.value, 10);
+      if (isNaN(n) || n < 0) n = 0;
+      if (n > 15) { n = 15; countInput.value = '15'; }
+      // Conserva lo ya escrito al cambiar la cantidad.
+      const prev = Array.from(list.querySelectorAll('input')).map(i => i.value);
+      list.innerHTML = '';
+      for (let i = 1; i <= n; i++) {
+        const field = document.createElement('label');
+        field.className = 'field guest-field';
+        field.innerHTML =
+          '<span class="field__label">Invitado ' + i + '</span>' +
+          '<input type="text" autocomplete="off" placeholder="Nombre del invitado ' + i + '">';
+        if (prev[i - 1]) field.querySelector('input').value = prev[i - 1];
+        list.appendChild(field);
+      }
+    }
+    countInput.addEventListener('input', render);
+    countInput.addEventListener('change', render);
+
+    // Mientras se escribe en el formulario, no cambiar de pantalla.
+    if (form) {
+      form.addEventListener('focusin', () => { try { XV.Screens.holdAuto(); } catch (e) {} });
+      form.addEventListener('focusout', () => {
+        setTimeout(() => {
+          if (!form.contains(document.activeElement)) {
+            try { XV.Screens.resumeAuto(); } catch (e) {}
+          }
+        }, 250);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------
+     ENVÍO DEL RSVP · manda nombre, n.º de invitados y nombres de
+     invitados a la hoja de Google (vía Apps Script). Fire-and-forget
+     con mode:'no-cors' (Apps Script no habilita CORS de lectura).
+     ------------------------------------------------------------ */
+  function setupRsvpSubmit() {
+    const form = document.querySelector('.rsvp');
+    const btn = document.getElementById('rsvp-submit');
+    const status = document.getElementById('rsvp-status');
+    if (!form || !btn) return;
+
+    function showStatus(msg, kind) {
+      if (!status) return;
+      status.textContent = msg;
+      status.className = 'rsvp-status' + (kind ? ' is-' + kind : '');
+    }
+
+    btn.addEventListener('click', () => {
+      const nombre = (form.querySelector('input[name="nombre"]').value || '').trim();
+      const numInvitados = (form.querySelector('#guest-count').value || '0').trim() || '0';
+      const invitados = Array.from(form.querySelectorAll('.guest-field input'))
+        .map(i => i.value.trim()).filter(Boolean);
+
+      if (!nombre) { showStatus('Por favor escribe tu nombre completo', 'err'); return; }
+
+      // Feedback visual de destellos.
+      const r = btn.getBoundingClientRect();
+      XV.Particles.burst(r.left + r.width / 2, r.top + r.height / 2, 80);
+
+      // Sin endpoint configurado aún: agradece pero no envía.
+      if (!cfg.sheetEndpoint) {
+        showStatus('¡Gracias por confirmar! 💛', 'ok');
+        return;
+      }
+
+      // Envío a la hoja de Google.
+      XV.Screens.holdAuto();          // no cambiar de pantalla durante el envío
+      showStatus('Enviando…', '');
+      btn.disabled = true;
+
+      const data = new URLSearchParams();
+      data.append('nombre', nombre);
+      data.append('numInvitados', numInvitados);
+      data.append('invitados', invitados.join(', '));
+
+      fetch(cfg.sheetEndpoint, { method: 'POST', mode: 'no-cors', body: data })
+        .then(() => { showStatus('¡Confirmación enviada! Gracias 💛', 'ok'); })
+        .catch(() => { showStatus('No se pudo enviar. Revisa tu conexión.', 'err'); btn.disabled = false; });
+    });
+  }
+
+  /* ------------------------------------------------------------
+     MÚSICA DE FONDO · botón flotante + arranque en el primer gesto
+     (los navegadores bloquean el autoplay con sonido).
+     ------------------------------------------------------------ */
+  function setupMusic() {
+    const audio = document.getElementById('bg-music');
+    const btn = document.getElementById('music-btn');
+    if (!audio || !btn) return;
+    audio.volume = 0.55;
+    let playing = false;
+
+    function play() {
+      const p = audio.play();
+      if (p && p.then) {
+        p.then(() => { playing = true; btn.classList.add('playing'); })
+         .catch(() => { playing = false; btn.classList.remove('playing'); });
+      }
+    }
+    function pause() { audio.pause(); playing = false; btn.classList.remove('playing'); }
+
+    btn.addEventListener('click', e => { e.stopPropagation(); playing ? pause() : play(); });
+
+    // Intento de autoplay; si el navegador lo bloquea, arranca en el
+    // primer toque en cualquier parte (salvo el propio botón).
+    play();
+    const onFirst = e => {
+      if (btn.contains(e.target)) return;
+      play();
+      window.removeEventListener('pointerdown', onFirst);
+    };
+    window.addEventListener('pointerdown', onFirst);
   }
 
   /* Botones "no funcionales": solo feedback visual de destellos */

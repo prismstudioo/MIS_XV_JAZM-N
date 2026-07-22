@@ -199,13 +199,22 @@
       const text = title.dataset.letters || '';
       line.innerHTML = '';
       const chars = [];
-      for (const ch of text) {
-        const span = document.createElement('span');
-        span.className = 'char';
-        span.textContent = ch;
-        line.appendChild(span);
-        chars.push(span);
-      }
+      // Agrupa las letras por palabra: cada palabra se mantiene entera al
+      // saltar de línea (evita que la "o" de Villalvazo quede separada).
+      const words = text.split(' ');
+      words.forEach((word, wi) => {
+        const wspan = document.createElement('span');
+        wspan.className = 'name-word';
+        for (const ch of word) {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = ch;
+          wspan.appendChild(span);
+          chars.push(span);
+        }
+        line.appendChild(wspan);
+        if (wi < words.length - 1) line.appendChild(document.createTextNode(' '));
+      });
       // Si GSAP está disponible, la luz "enciende" cada letra en secuencia.
       // Si no, las letras ya están visibles (mejora progresiva).
       const animate = (typeof gsap !== 'undefined')
@@ -352,8 +361,13 @@
       scheduleAutoAdvance(screenEl(current));
     }
 
+    /* Pausa temporal del auto-avance (p. ej. mientras se llena el formulario). */
+    function holdAuto() { clearTimeout(advTimer); }
+    /* Reanuda el auto-avance en la pantalla actual. */
+    function resumeAuto() { scheduleAutoAdvance(screenEl(current)); }
+
     return {
-      init, next, goTo, animateIn, startAuto,
+      init, next, goTo, animateIn, startAuto, holdAuto, resumeAuto,
       get current() { return current; },
       get animating() { return animating; },
     };

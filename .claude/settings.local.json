@@ -5,7 +5,15 @@
       "Bash(curl -s -o js/lib/MotionPathPlugin.min.js https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/MotionPathPlugin.min.js)",
       "WebSearch",
       "Bash(taskkill //F //IM python.exe)",
-      "Bash(curl -s \"http://localhost:8899/js/config.js\")"
+      "Bash(curl -s \"http://localhost:8899/js/config.js\")",
+      "Bash(python -c ' *)",
+      "Bash(rm -f _check.png)",
+      "Bash(sed -i 's/?v=7/?v=8/g; s#imagenes/regalo1.png#imagenes/regalo1.png?v=8#; s#imagenes/regalo2.png#imagenes/regalo2.png?v=8#' index.html)",
+      "Bash(sed -i 's/?v=10/?v=11/g' index.html)",
+      "Bash(node -c js/config.js)",
+      "Bash(curl -sL -o /tmp/rsvp_test.html -w \"[HTTP %{http_code}] final_url: %{url_effective}\\\\n\" \"https://script.google.com/macros/s/AKfycbzrd6p9Cujo0SfnbEHI1YX1QC8rXk1J5i3PTL7WQrc5Q_vAVz_BzhA8iZtEILGAyaU6/exec\")",
+      "Read(//tmp/**)",
+      "Bash(curl -sL -w \"\\\\n[HTTP %{http_code}]\\\\n\" --data-urlencode \"nombre=PRUEBA \\(borrar\\)\" --data-urlencode \"numInvitados=2\" --data-urlencode \"invitados=Invitado Prueba 1, Invitado Prueba 2\" \"https://script.google.com/macros/s/AKfycbzrd6p9Cujo0SfnbEHI1YX1QC8rXk1J5i3PTL7WQrc5Q_vAVz_BzhA8iZtEILGAyaU6/exec\")"
     ]
   }
 }

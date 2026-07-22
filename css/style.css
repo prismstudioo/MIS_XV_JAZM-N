@@ -694,6 +694,162 @@ html.js-anim .reveal { opacity: 0; }
 .loader__hint { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: .95rem; color: rgba(253,247,230,.6); letter-spacing: .04em; }
 
 /* ============================================================
+   NOMBRE (Pantalla 1) · mantiene cada palabra entera al saltar de línea
+   ============================================================ */
+.name-title .name-word { display: inline-block; white-space: nowrap; }
+
+/* ============================================================
+   ENLACE "CÓMO LLEGAR" (mapas)
+   ============================================================ */
+.map-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  margin-top: .5rem;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(.72rem, 3.4vw, .9rem);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--gold-bright);
+  padding: .6rem 1.3rem;
+  border: 1px solid rgba(233,199,101,.55);
+  border-radius: 40px;
+  background: rgba(7,42,30,.35);
+  box-shadow: 0 0 18px rgba(233,199,101,.22), inset 0 0 14px rgba(233,199,101,.1);
+  transition: transform .25s var(--ease-lux), box-shadow .25s, background .25s;
+}
+.map-link:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 0 30px rgba(233,199,101,.5); background: rgba(12,61,44,.5); }
+.map-link__pin { color: var(--gold); font-size: 1.1em; }
+
+/* ============================================================
+   HORARIO (Recepción)
+   ============================================================ */
+.schedule { display: flex; flex-direction: column; gap: .35rem; }
+.schedule p {
+  display: flex; align-items: baseline; justify-content: center; gap: .7em;
+  font-family: 'Cormorant Garamond', serif;
+}
+.sch-label {
+  font-family: 'Cinzel', serif; font-size: clamp(.72rem, 3.4vw, .95rem);
+  letter-spacing: .14em; text-transform: uppercase; color: var(--gold-bright);
+  min-width: 4.2em; text-align: right;
+}
+.sch-time { font-size: clamp(1.05rem, 5vw, 1.5rem); color: var(--ivory); font-weight: 500; }
+
+/* ============================================================
+   PANTALLA REGALO · imágenes doradas
+   ============================================================ */
+.gift-options {
+  display: flex;
+  flex-direction: row;          /* las 2 imágenes SIEMPRE en horizontal */
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.5rem, 3vw, 1.3rem);
+  margin: .4rem 0 .2rem;
+  width: 100%;
+}
+.gift-img {
+  width: 46%;
+  max-width: 210px;
+  height: auto;
+  border-radius: 12px;          /* esquinas suaves (sin brillo) */
+  animation: floatY 5s ease-in-out infinite;
+}
+.gift-img:nth-child(2) { animation-delay: 1.3s; }
+.gift-cta {
+  font-family: 'Cinzel', serif;
+  font-weight: 800;
+  font-size: clamp(1.1rem, 5.4vw, 1.8rem);
+  letter-spacing: .04em;
+  margin-top: .3rem;
+}
+
+/* ============================================================
+   FORMULARIO RSVP · fila de campos + invitados dinámicos
+   ============================================================ */
+.rsvp-hint {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: clamp(1rem, 4.2vw, 1.25rem); color: var(--ivory-soft);
+  margin-bottom: -.2rem;
+}
+.rsvp-status {
+  margin-top: .2rem; min-height: 1.2em;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(.95rem, 4vw, 1.15rem);
+  color: var(--ivory-soft);
+  transition: color .3s;
+}
+.rsvp-status.is-ok  { color: #8ff0c8; text-shadow: 0 0 12px rgba(143,240,200,.4); }
+.rsvp-status.is-err { color: #ffd7a0; }
+
+.field-row { display: flex; gap: .8rem; align-items: flex-end; }
+.field--grow { flex: 1 1 auto; }
+.field--num { flex: 0 0 clamp(78px, 22vw, 104px); }
+.field--num input { text-align: center; }
+
+.guest-list { display: flex; flex-direction: column; gap: .7rem; }
+.guest-list:empty { display: none; }
+.guest-field {
+  display: flex; flex-direction: column; gap: .4rem; text-align: left;
+  animation: guestIn .5s var(--ease-lux) both;
+}
+@keyframes guestIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.guest-field .field__label { display: flex; align-items: center; gap: .5em; }
+.guest-field .field__label::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--gold); box-shadow: 0 0 8px var(--gold);
+}
+
+/* ============================================================
+   BOTÓN DE MÚSICA (flotante)
+   ============================================================ */
+#music-btn {
+  position: fixed;
+  right: max(4vw, 16px);
+  bottom: max(4vh, 18px);
+  z-index: 30;
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  color: var(--gold-bright);
+  background: radial-gradient(circle at 35% 30%, rgba(31,122,90,.6), rgba(7,42,30,.85));
+  border: 1.5px solid rgba(233,199,101,.6);
+  box-shadow: 0 6px 20px rgba(0,0,0,.5), 0 0 20px rgba(233,199,101,.35), inset 0 1px 0 rgba(255,255,255,.2);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: transform .25s var(--ease-lux), box-shadow .25s;
+}
+#music-btn:hover { transform: scale(1.08); box-shadow: 0 6px 26px rgba(0,0,0,.5), 0 0 30px rgba(233,199,101,.6); }
+#music-btn:active { transform: scale(.96); }
+.music-ico { width: 24px; height: 24px; }
+/* Estado en pausa: se ve la línea de "silencio"; sin ondas */
+#music-btn .ico-mute { opacity: 1; }
+.music-wave { display: none; position: absolute; bottom: 8px; gap: 2px; align-items: flex-end; height: 12px; }
+.music-wave i { width: 3px; background: var(--gold-bright); border-radius: 2px; box-shadow: 0 0 6px var(--gold); }
+/* Estado reproduciendo: sin línea de silencio; ondas animadas */
+#music-btn.playing .ico-mute { opacity: 0; }
+#music-btn.playing .ico-note { animation: none; }
+#music-btn.playing .music-wave { display: inline-flex; }
+#music-btn.playing .music-wave i { animation: musicWave .9s ease-in-out infinite; }
+#music-btn.playing .music-wave i:nth-child(1) { animation-delay: 0s; }
+#music-btn.playing .music-wave i:nth-child(2) { animation-delay: .18s; }
+#music-btn.playing .music-wave i:nth-child(3) { animation-delay: .36s; }
+@keyframes musicWave { 0%,100% { height: 4px; } 50% { height: 12px; } }
+/* Aro pulsante mientras suena */
+#music-btn.playing::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 50%;
+  border: 1.5px solid rgba(233,199,101,.5);
+  animation: btnRingPulse 2.2s ease-out infinite;
+}
+@keyframes btnRingPulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.4); opacity: 0; } }
+
+/* ============================================================
    MODO LIGERO (celulares) · reduce los efectos que más cuestan
    en GPU/CPU para mantener 60 FPS. Se mantiene la misma estética.
    ============================================================ */
@@ -705,6 +861,7 @@ html.perf-lite .cd-unit {
   -webkit-backdrop-filter: none;
   background: linear-gradient(160deg, rgba(12,52,40,.90), rgba(8,40,30,.93));
 }
+html.perf-lite #music-btn { backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* Los resplandores: sin animar el blur (re-desenfocar cada frame es carísimo)
    y con radio menor. Quedan estáticos y compuestos una sola vez. */
 html.perf-lite .glow { filter: blur(30px); animation: none; opacity: .5; }

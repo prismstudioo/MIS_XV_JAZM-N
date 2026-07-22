@@ -34,6 +34,12 @@ XV.config = {
 
   /* --- Fecha del evento para la cuenta regresiva (hora local) --- */
   eventDate: '2026-10-03T18:00:00',
+
+  /* --- Confirmaciones (RSVP) → Google Sheet ---
+     Pega aquí la URL de tu "aplicación web" de Google Apps Script.
+     (Ver el archivo GOOGLE-SHEET-INSTRUCCIONES.txt). Si queda vacío,
+     el botón agradece pero NO guarda nada todavía. --- */
+  sheetEndpoint: 'https://script.google.com/macros/s/AKfycbzrd6p9Cujo0SfnbEHI1YX1QC8rXk1J5i3PTL7WQrc5Q_vAVz_BzhA8iZtEILGAyaU6/exec',
 };
 
 /* Detección de capacidades */
